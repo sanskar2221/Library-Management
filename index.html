@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="A simple school library inventory and circulation demo.">
+  <title>Page & Pine — School Library</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <aside class="sidebar">
+    <a class="brand" href="#"><span class="brand-mark">P</span><span>Page & Pine<small>School Library</small></span></a>
+    <p class="nav-label">WORKSPACE</p>
+    <button class="nav-item active" data-view="overview"><span>⌂</span> Overview</button>
+    <button class="nav-item" data-view="books"><span>▤</span> Book inventory</button>
+    <button class="nav-item" data-view="students"><span>♙</span> Students</button>
+    <button class="nav-item" data-view="loans"><span>↗</span> Loans & returns</button>
+    <div class="sidebar-note"><span class="online-dot"></span><div><strong>Demo mode</strong><small>Saved in this browser</small></div></div>
+    <button class="text-button reset-button" id="resetDemo">Restore sample data</button>
+  </aside>
+
+  <main class="main">
+    <header class="topbar"><div><p class="eyebrow" id="todayLabel">LIBRARY WORKSPACE</p><h1 id="pageTitle">Good morning, librarian</h1></div><div class="profile"><span class="avatar">LM</span><span><strong>Library Manager</strong><small>School administrator</small></span></div></header>
+    <section class="view" id="overviewView">
+      <div class="welcome-card"><div><span class="welcome-tag">YOUR LIBRARY AT A GLANCE</span><h2>A little order goes a long way.</h2><p>Track books, keep student records, and make every return easy to find.</p></div><div class="welcome-art" aria-hidden="true"><span>▤</span><i></i><b></b></div></div>
+      <div class="stats-grid">
+        <article class="stat-card"><div class="stat-heading"><span>Total books</span><span class="stat-icon violet">▤</span></div><strong id="kpiBooks">—</strong><small><span id="kpiTitles">—</span> unique titles</small></article>
+        <article class="stat-card"><div class="stat-heading"><span>Currently issued</span><span class="stat-icon blue">↗</span></div><strong id="kpiIssued">—</strong><small>Across all students</small></article>
+        <article class="stat-card"><div class="stat-heading"><span>Overdue</span><span class="stat-icon orange">◷</span></div><strong id="kpiOverdue">—</strong><small>Needs a follow-up</small></article>
+        <article class="stat-card"><div class="stat-heading"><span>Registered students</span><span class="stat-icon green">♙</span></div><strong id="kpiStudents">—</strong><small>Active library members</small></article>
+      </div>
+      <div class="content-grid"><section class="panel"><div class="panel-head"><div><h3>Recent activity</h3><p>Latest book issue and return records</p></div><button class="link-button" data-goto="loans">View all →</button></div><div id="recentActivity" class="activity-list"></div></section>
+        <section class="panel"><div class="panel-head"><div><h3>Overdue books</h3><p>Books past their due date</p></div><span class="count-pill" id="overdueBadge">0</span></div><div id="overdueList" class="overdue-list"></div></section></div>
+    </section>
+    <section class="view hidden" id="booksView"><div class="section-head"><div><p class="eyebrow">COLLECTION</p><h2>Book inventory</h2><p>Keep your catalog and available copies up to date.</p></div><button class="primary-button" id="addBookBtn">＋ Add a book</button></div><div class="panel"><div class="toolbar"><label class="search-box"><span>⌕</span><input id="bookSearch" placeholder="Search title, author or ISBN"></label><select id="bookFilter" aria-label="Filter books"><option value="all">All availability</option><option value="available">Available</option><option value="out">All copies issued</option></select></div><div class="table-wrap"><table><thead><tr><th>BOOK</th><th>ISBN</th><th>SUBJECT</th><th>COPIES</th><th>AVAILABLE</th><th></th></tr></thead><tbody id="booksTable"></tbody></table></div></div></section>
+    <section class="view hidden" id="studentsView"><div class="section-head"><div><p class="eyebrow">MEMBERS</p><h2>Student records</h2><p>Find student details and their current borrowing status.</p></div><button class="primary-button" id="addStudentBtn">＋ Add a student</button></div><div class="panel"><div class="toolbar"><label class="search-box"><span>⌕</span><input id="studentSearch" placeholder="Search name, class or student ID"></label></div><div class="table-wrap"><table><thead><tr><th>STUDENT</th><th>STUDENT ID</th><th>CLASS</th><th>EMAIL</th><th>BOOKS OUT</th></tr></thead><tbody id="studentsTable"></tbody></table></div></div></section>
+    <section class="view hidden" id="loansView"><div class="section-head"><div><p class="eyebrow">CIRCULATION</p><h2>Loans & returns</h2><p>Issue books to students and record returns.</p></div><button class="primary-button" id="issueBookBtn">＋ Issue a book</button></div><div class="panel"><div class="toolbar"><label class="search-box"><span>⌕</span><input id="loanSearch" placeholder="Search student or book"></label><select id="loanFilter" aria-label="Filter loans"><option value="active">Currently issued</option><option value="overdue">Overdue</option><option value="returned">Returned</option><option value="all">All loans</option></select></div><div class="table-wrap"><table><thead><tr><th>BOOK & STUDENT</th><th>ISSUED</th><th>DUE DATE</th><th>STATUS</th><th></th></tr></thead><tbody id="loansTable"></tbody></table></div></div></section>
+    <footer>Page & Pine Library <span>·</span> A portfolio demo with browser-based storage</footer>
+  </main>
+  <dialog id="formDialog"><form id="dataForm" method="dialog"><div class="dialog-head"><div><p class="eyebrow" id="dialogEyebrow">LIBRARY</p><h2 id="dialogTitle">Add record</h2></div><button type="button" class="close-button" id="closeDialog" aria-label="Close">×</button></div><div id="formFields" class="form-fields"></div><p class="form-error" id="formError"></p><div class="dialog-actions"><button type="button" class="secondary-button" id="cancelDialog">Cancel</button><button class="primary-button" type="submit" id="submitDialog">Save record</button></div></form></dialog>
+  <div class="toast" id="toast" role="status"></div>
+  <script src="app.js"></script>
+</body>
+</html>
