@@ -1,4 +1,4 @@
--- SQLite query examples for the Page & Pine schema.
+-- SQLite query examples for the Library Management schema.
 
 -- Inventory with calculated availability.
 SELECT b.book_id, b.title, b.author, b.subject, b.total_copies,

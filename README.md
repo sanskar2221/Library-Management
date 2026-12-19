@@ -1,18 +1,18 @@
-# Page & Pine — School Library Management System
+# Library Management
 
-A small, interview-friendly library management project for a school setting. It includes a working browser demo for catalog management, student records, issuing and returning books, overdue tracking, search and filtering, and dashboard KPIs.
+A small, interview-friendly library management project for a school setting. It includes a browser app for catalog management, student records, issuing and returning books, overdue tracking, search and filtering, and dashboard KPIs.
 
-## Run the demo
+## Run the app
 
 1. Download or open this project folder.
 2. Open `index.html` in a modern browser.
-3. Use the navigation to explore the sample books and students, add records, issue books, and record returns.
+3. Explore the starter library records, add books and students, issue books, and record returns.
 
-No build step or server is needed. The app saves its demo records in the browser's `localStorage` under `pageAndPineLibrary.v1`. Changes remain in that browser on that device. “Restore sample data” resets the demo.
+No build step or server is needed. The app starts with six books, six students, and six circulation records. It saves changes in the browser's `localStorage` under `pageAndPineLibrary.v2`. Changes remain in that browser on that device.
 
 ## Storage and SQL scope
 
-The interface is a frontend-only demo. **It does not connect to, or write to, a SQL database.** Browser `localStorage` is used to make the demo interactive without a backend. `schema.sql` defines a separate SQLite-ready relational design; `sample_queries.sql` contains example queries for inventory availability, overdue loans, KPIs, issuing, returns, and search. Those SQL files are reference material and are not executed by the web app.
+The interface is frontend-only. **It does not connect to, or write to, a SQL database.** Browser `localStorage` keeps entered records in the current browser without a backend. `schema.sql` defines a separate SQLite-ready relational design; `sample_queries.sql` contains example queries for inventory availability, overdue loans, KPIs, issuing, returns, and search. Those SQL files are reference material and are not executed by the web app.
 
 ## Features
 
@@ -22,7 +22,7 @@ The interface is a frontend-only demo. **It does not connect to, or write to, a 
 - Issue workflow that validates availability and due dates; a 14-day loan is prefilled.
 - Return workflow that records the return date and updates availability immediately.
 - Overdue list and overdue/current/returned loan filters.
-- Sample records and responsive layout for laptop and mobile screens.
+- Starter book, student, and circulation records, plus a responsive layout for laptop and mobile screens.
 
 ## Data model
 
@@ -36,7 +36,7 @@ Available copies are calculated as total copies minus active loans. This keeps t
 
 ## Interview explanation
 
-> “I built a school library workflow with a book catalog, student directory, and issue/return records. The browser demo stores sample and user-entered data in localStorage, so it runs without a backend. I also designed a SQLite schema with foreign keys, checks, and indexes, and wrote example SQL for calculating availability, finding overdue loans, and updating a return. If I extended it, I would connect the UI to a small API and enforce issue transactions in the database so concurrent users cannot check out the same last copy.”
+> “I built a school library workflow with a book catalog, student directory, and circulation status tracking. The browser app stores records in localStorage, so it runs without a backend. I also designed a SQLite schema with foreign keys, checks, and indexes, and wrote example SQL for calculating availability, finding overdue items, and updating a return. If I extended it, I would connect the UI to a small API and enforce issue transactions in the database so concurrent users cannot check out the same last copy.”
 
 ### Good points to discuss
 
@@ -49,6 +49,6 @@ Available copies are calculated as total copies minus active loans. This keeps t
 
 - `index.html` — app layout and dialog forms.
 - `styles.css` — responsive visual design.
-- `app.js` — sample data, local persistence, workflows, validation, and rendering.
+- `app.js` — local persistence, workflows, validation, and rendering.
 - `schema.sql` — SQLite table definitions and indexes.
 - `sample_queries.sql` — example SQL for common library tasks.

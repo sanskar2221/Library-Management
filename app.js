@@ -1,5 +1,5 @@
 (() => {
-  const KEY = 'pageAndPineLibrary.v1';
+  const KEY = 'pageAndPineLibrary.v2';
   const dateOffset = (days) => { const d = new Date(); d.setDate(d.getDate()+days); return d.toISOString().slice(0,10); };
   const sample = () => ({
     books:[
@@ -27,7 +27,17 @@
       {id:'L006',bookId:'B006',studentId:'ST1006',issueDate:dateOffset(-34),dueDate:dateOffset(-20),returnDate:dateOffset(-18)}
     ]
   });
-  const load = () => { try { const data=JSON.parse(localStorage.getItem(KEY)); if(data?.books&&data?.students&&data?.loans) return data; } catch {} const data=sample(); save(data); return data; };
+  const load = () => {
+    try {
+      const current=JSON.parse(localStorage.getItem(KEY));
+      if(current?.books&&current?.students&&current?.loans){if(current.books.length||current.students.length||current.loans.length)return current;const data=sample();save(data);return data;}
+      const old=JSON.parse(localStorage.getItem('pageAndPineLibrary.v1'));
+      if(old?.books&&old?.students&&old?.loans){
+        save(old); return old;
+      }
+    } catch {}
+    const data=sample();save(data);return data;
+  };
   const save = (data) => localStorage.setItem(KEY,JSON.stringify(data));
   let db=load(), currentView='overview', toastTimer;
   const $=(s,root=document)=>root.querySelector(s), $$=(s,root=document)=>[...root.querySelectorAll(s)];
@@ -45,7 +55,7 @@
   function renderBooks(){const q=$('#bookSearch').value.toLowerCase(),f=$('#bookFilter').value;const rows=db.books.filter(b=>`${b.title} ${b.author} ${b.isbn} ${b.subject}`.toLowerCase().includes(q)).filter(b=>f==='all'||(f==='available'?available(b)>0:available(b)===0));$('#booksTable').innerHTML=rows.length?rows.map(b=>`<tr><td><div class="book-title">${esc(b.title)}</div><div class="book-author">${esc(b.author)}</div></td><td>${esc(b.isbn||'—')}</td><td>${esc(b.subject)}</td><td>${b.total}</td><td><span class="availability ${available(b)>0?'available-pill':'out-pill'}">${available(b)} available</span></td><td><button class="row-action" data-delete-book="${esc(b.id)}">Remove</button></td></tr>`).join(''):'<tr><td colspan="6" class="empty-state">No books match your search.</td></tr>'}
   function renderStudents(){const q=$('#studentSearch').value.toLowerCase();const rows=db.students.filter(s=>`${s.name} ${s.id} ${s.className} ${s.email}`.toLowerCase().includes(q));$('#studentsTable').innerHTML=rows.length?rows.map(s=>`<tr><td><div class="book-title">${esc(s.name)}</div></td><td>${esc(s.id)}</td><td>${esc(s.className)}</td><td>${esc(s.email)}</td><td>${activeLoans().filter(l=>l.studentId===s.id).length}</td></tr>`).join(''):'<tr><td colspan="5" class="empty-state">No students match your search.</td></tr>'}
   function renderLoans(){const q=$('#loanSearch').value.toLowerCase(),f=$('#loanFilter').value;let rows=db.loans.filter(l=>{const b=bookBy(l.bookId),s=studentBy(l.studentId);return `${b?.title||''} ${s?.name||''} ${s?.id||''}`.toLowerCase().includes(q)});rows=rows.filter(l=>f==='all'||(f==='returned'?!!l.returnDate:f==='overdue'?!l.returnDate&&l.dueDate<dateOffset(0):!l.returnDate));rows.sort((a,b)=>b.issueDate.localeCompare(a.issueDate));$('#loansTable').innerHTML=rows.length?rows.map(l=>{const b=bookBy(l.bookId),s=studentBy(l.studentId),isLate=!l.returnDate&&l.dueDate<dateOffset(0);return `<tr><td><div class="book-title">${esc(b?.title||'Removed book')}</div><div class="book-author">${esc(s?.name||'Former student')} · ${esc(s?.id||'')}</div></td><td>${pretty(l.issueDate)}</td><td>${pretty(l.dueDate)}</td><td><span class="status ${l.returnDate?'returned-pill':isLate?'overdue-pill':'issued-pill'}">${l.returnDate?'Returned':isLate?'Overdue':'Issued'}</span></td><td>${l.returnDate?`<span class="book-author">Returned ${pretty(l.returnDate)}</span>`:`<button class="row-action" data-return="${esc(l.id)}">Record return</button>`}</td></tr>`}).join(''):'<tr><td colspan="5" class="empty-state">No loans in this view.</td></tr>'}
-  function go(view){currentView=view;$$('.view').forEach(x=>x.classList.add('hidden'));$(`#${view}View`).classList.remove('hidden');$$('.nav-item').forEach(x=>x.classList.toggle('active',x.dataset.view===view));$('#pageTitle').textContent=view==='overview'?'Good morning, librarian':({books:'Book inventory',students:'Student records',loans:'Loans & returns'})[view];window.scrollTo(0,0)}
+  function go(view){currentView=view;$$('.view').forEach(x=>x.classList.add('hidden'));$(`#${view}View`).classList.remove('hidden');$$('.nav-item').forEach(x=>x.classList.toggle('active',x.dataset.view===view));$('#pageTitle').textContent=view==='overview'?'Good morning, librarian':({books:'Book inventory',students:'Student records',loans:'Book status'})[view];window.scrollTo(0,0)}
   const field=(name,label,type='text',required=true,full=false,extra='')=>`<div class="field ${full?'full':''}"><label for="field_${name}">${label}${required?' *':''}</label><input id="field_${name}" name="${name}" type="${type}" ${required?'required':''} ${extra}></div>`;
   function openForm(kind){const dlg=$('#formDialog'),form=$('#dataForm'),fields=$('#formFields');form.dataset.kind=kind;$('#formError').textContent='';let title='',markup='';
     if(kind==='book'){title='Add a book';markup=field('title','Book title','text',true,true)+field('author','Author')+field('isbn','ISBN','text',false)+field('subject','Subject')+field('total','Total copies','number',true,false,'min="1" value="1"')}
@@ -57,7 +67,7 @@
       if(kind==='loan'){const b=bookBy(v.bookId);if(!b||available(b)<1)throw Error('That title has no copies available.');if(v.dueDate<v.issueDate)throw Error('Due date must be on or after the issue date.');db.loans.push({id:`L${Date.now()}`,bookId:v.bookId,studentId:v.studentId,issueDate:v.issueDate,dueDate:v.dueDate,returnDate:null});notify('Book issued successfully.')}
       save(db);$('#formDialog').close();form.reset();render()}catch(err){$('#formError').textContent=err.message}});
   document.addEventListener('click',e=>{const nav=e.target.closest('[data-view]'),goto=e.target.closest('[data-goto]');if(nav)go(nav.dataset.view);if(goto)go(goto.dataset.goto);const ret=e.target.closest('[data-return]');if(ret){const loan=db.loans.find(l=>l.id===ret.dataset.return);if(loan&&!loan.returnDate){loan.returnDate=dateOffset(0);save(db);render();notify('Return recorded. Inventory updated.')}}const rem=e.target.closest('[data-delete-book]');if(rem){const id=rem.dataset.deleteBook;if(db.loans.some(l=>l.bookId===id&&!l.returnDate)){notify('This book has an active loan and cannot be removed.');return}db.books=db.books.filter(b=>b.id!==id);save(db);render();notify('Book removed from catalog.')}});
-  $('#addBookBtn').addEventListener('click',()=>openForm('book'));$('#addStudentBtn').addEventListener('click',()=>openForm('student'));$('#issueBookBtn').addEventListener('click',()=>openForm('loan'));$('#closeDialog').addEventListener('click',()=>$('#formDialog').close());$('#cancelDialog').addEventListener('click',()=>$('#formDialog').close());$('#resetDemo').addEventListener('click',()=>{if(confirm('Restore the original sample records? Your changes in this browser will be replaced.')){db=sample();save(db);render();go('overview');notify('Sample data restored.')}});
+  $('#addBookBtn').addEventListener('click',()=>openForm('book'));$('#addStudentBtn').addEventListener('click',()=>openForm('student'));$('#issueBookBtn').addEventListener('click',()=>openForm('loan'));$('#closeDialog').addEventListener('click',()=>$('#formDialog').close());$('#cancelDialog').addEventListener('click',()=>$('#formDialog').close());
   $('#bookSearch').addEventListener('input',renderBooks);$('#bookFilter').addEventListener('change',renderBooks);$('#studentSearch').addEventListener('input',renderStudents);$('#loanSearch').addEventListener('input',renderLoans);$('#loanFilter').addEventListener('change',renderLoans);
   const hour=new Date().getHours();$('#todayLabel').textContent=new Date().toLocaleDateString('en-IN',{weekday:'long',day:'numeric',month:'long'}).toUpperCase();$('#pageTitle').textContent=hour<12?'Good morning, librarian':hour<17?'Good afternoon, librarian':'Good evening, librarian';render();
 })();

@@ -1,4 +1,4 @@
--- Page & Pine School Library: relational schema for SQLite
+-- Library Management: relational schema for SQLite
 -- The browser demo does not connect to this database. See README.md.
 PRAGMA foreign_keys = ON;
 
